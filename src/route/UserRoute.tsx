@@ -25,8 +25,10 @@ export const UserRoute = () => {
     '/user/report/:id',
     '/user/resource/write',
     '/user/resource/:id',
+    '/user/resource/edit/:id',
     '/user/missing/write',
     '/user/missing/:id',
+    '/user/missing/edit/:id',
     '/user/notification',
     '/user/my',
     '/user/my/account',
@@ -48,8 +50,10 @@ export const UserRoute = () => {
     '/user/report/:id',
     '/user/resource/write',
     '/user/resource/:id',
+    '/user/resource/edit/:id',
     '/user/missing/write',
     '/user/missing/:id',
+    '/user/missing/edit/:id',
     '/user/notification',
     '/user/my',
     '/user/my/account',
@@ -82,10 +86,15 @@ export const UserRoute = () => {
           <Route path="resource" element={<ResourceBoardPage />} />
           <Route path="resource/write" element={<ResourceBoardWritePage />} />
           <Route path="resource/:id" element={<ResourcePostPage />} />
+          <Route
+            path="resource/edit/:id"
+            element={<ResourceBoardWritePage />}
+          />
 
           <Route path="missing" element={<MissingBoardPage />} />
           <Route path="missing/write" element={<MissingBoardWritePage />} />
           <Route path="missing/:id" element={<MissingPostPage />} />
+          <Route path="missing/edit/:id" element={<MissingBoardWritePage />} />
 
           <Route path="guide" element={<GuidePage />} />
           <Route path="guide/:id" element={<GuideDetailPage />} />

@@ -1,14 +1,14 @@
 import styled from 'styled-components';
-import Back from '@/assets/icons/ChevronLeft.svg?react';
-import { NavBar } from '@/components/common/NavBar';
-import { useHandleNavigate } from '@/hooks/useHandleNavigate';
-import { Statistics } from '@/components/user/report/Statistics';
-import { Rating } from '@/components/user/report/Rating';
-import { Description } from '@/components/user/report/Description';
-import { useReportDetail, useReportEvaluation } from '@/api/report';
 import { useParams } from 'react-router-dom';
+import Back from '@/assets/icons/ChevronLeft.svg?react';
+import { useReportDetail, useReportEvaluation } from '@/api/report';
+import { NavBar } from '@/components/common/NavBar';
+import { Description } from '@/components/user/report/Description';
 import { ReportImage } from '@/components/user/report/ReportImage';
+import { Statistics } from '@/components/user/report/Statistics';
 import { Trust } from '@/components/user/report/Trust';
+import { Rating } from '@/components/user/report/Rating';
+import { useHandleNavigate } from '@/hooks/useHandleNavigate';
 
 export const UserReportDetailPage = () => {
   const { handleGoBack } = useHandleNavigate();
@@ -44,11 +44,15 @@ export const UserReportDetailPage = () => {
           <div className="gray">{people}명의 사용자 평가 기반</div>
         </SectionWrapper>
 
-        <div className="border" />
+        {report?.fileUrls && report.fileUrls.length > 0 && (
+          <div className="border" />
+        )}
 
-        <SectionWrapper>
-          <Trust trustScore={report?.trustScore} />
-        </SectionWrapper>
+        {report?.fileUrls && report.fileUrls.length > 0 && (
+          <SectionWrapper>
+            <Trust trustScore={report?.trustScore} />
+          </SectionWrapper>
+        )}
       </ReportWrapper>
 
       <Border />

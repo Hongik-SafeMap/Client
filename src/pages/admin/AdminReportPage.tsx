@@ -39,9 +39,9 @@ export const AdminReportPage = () => {
     if (searchTerm) {
       reports = reports.filter(
         (report) =>
-          report.description.includes(searchTerm) ||
-          report.disasterType.name.includes(searchTerm) ||
-          report.reviewComment.includes(searchTerm),
+          report.description?.includes(searchTerm) ||
+          report.disasterType?.name?.includes(searchTerm) ||
+          report.reviewComment?.includes(searchTerm),
       );
     }
 

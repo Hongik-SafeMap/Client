@@ -32,12 +32,20 @@ export const Description = ({ report }: DescriptionProps) => {
     if (status === '블라인드') return null;
 
     if (status === '승인' || status === '검증됨') {
-      return <Tag variant="blue">검증됨</Tag>;
+      return (
+        <div className="tags">
+          신뢰도<Tag variant="blue">검증됨</Tag>
+        </div>
+      );
     }
 
     if (status === 'AI 신뢰도 의심' || trustScore < 75) {
       if (status !== '검토대기') {
-        return <Tag variant="red">AI 신뢰도 의심</Tag>;
+        return (
+          <div className="tags">
+            신뢰도<Tag variant="red">AI 신뢰도 의심</Tag>
+          </div>
+        );
       }
     }
 
@@ -59,12 +67,12 @@ export const Description = ({ report }: DescriptionProps) => {
           <Tag variant={variant}>{text}</Tag>
         </div>
 
-        <div className="divider" />
+        {getStatusTag(
+          report?.status ?? '검토대기',
+          report?.trustScore ?? 0,
+        ) && <div className="divider" />}
 
-        <div className="tags">
-          신뢰도
-          {getStatusTag(report?.status ?? '검토대기', report?.trustScore ?? 0)}
-        </div>
+        {getStatusTag(report?.status ?? '검토대기', report?.trustScore ?? 0)}
       </TagWrapper>
 
       <BoxWrapper>

@@ -42,6 +42,11 @@ export const UserHomePage = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('disasterType');
 
+  const [currentLevel, setCurrentLevel] = useState(lastLevel);
+  const clustererRef = useRef<kakao.maps.MarkerClusterer | null>(null);
+  const [showCluster, setShowCluster] = useState(false);
+  const [showAllReports, setShowAllReports] = useState(false);
+
   const params: DisasterGroupParams = useMemo(() => {
     console.log(mapCenter.lat, mapCenter.lng);
     return {
@@ -55,17 +60,12 @@ export const UserHomePage = () => {
       riskLevels: filters.riskLevel.includes('전체')
         ? undefined
         : (filters.riskLevel as RiskLevel[]),
-      // isActive: false,
+      isActive: !showAllReports,
     };
-  }, [mapCenter, filters, disasterTypes]);
+  }, [mapCenter, filters, disasterTypes, showAllReports]);
 
   const { data: clusters } = useReportClusters(params);
   const { data: groupDetail } = useReportGroupDetail(selectedGroupId!);
-
-  const [currentLevel, setCurrentLevel] = useState(lastLevel);
-  const clustererRef = useRef<kakao.maps.MarkerClusterer | null>(null);
-  const [showCluster, setShowCluster] = useState(false);
-  // const [showHeatmap, setShowHeatmap] = useState(false);
 
   const handleMoveToCurrentLocation = () => {
     if (latitude && longitude) {
@@ -260,6 +260,18 @@ export const UserHomePage = () => {
             checked={showCluster}
             onChange={() => setShowCluster(!showCluster)}
           />
+          <div className="divider" />
+          <CheckBox
+            key="전체보기"
+            id="전체보기"
+            label="전체 기록"
+            width="16px"
+            height="16px"
+            color="black"
+            borderRadius="4px"
+            checked={showAllReports}
+            onChange={() => setShowAllReports(!showAllReports)}
+          />
         </MapOptions>
 
         <Map
@@ -385,6 +397,12 @@ const MapOptions = styled.div`
   top: 8px;
   left: 8px;
   z-index: 10;
+
+  .divider {
+    width: 1px;
+    height: 16px;
+    background: ${({ theme }) => theme.colors.gray400};
+  }
 `;
 
 const MarkerContainer = styled.div<{ color: string; border: string }>`

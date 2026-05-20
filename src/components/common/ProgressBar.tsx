@@ -22,7 +22,10 @@ const ProgressBarWrapper = styled.div`
 const ProgressBarFill = styled.div<{ percent: number }>`
   width: ${({ percent }) => percent}%;
   height: 100%;
-  background-color: ${({ theme }) => theme.colors.gray1000};
-  border-radius: 50%;
-  transition: width 0.3s ease-in-out;
+  background-color: ${({ percent, theme }) =>
+    percent <= 75 ? theme.colors.red600 : theme.colors.gray1000};
+  border-radius: 12px;
+  transition:
+    width 0.3s ease-in-out,
+    background-color 0.3s ease-in-out;
 `;

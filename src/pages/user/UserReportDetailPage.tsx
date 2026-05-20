@@ -47,7 +47,7 @@ export const UserReportDetailPage = () => {
         <div className="border" />
 
         <SectionWrapper>
-          <Trust trustScore={report?.trustScore ?? 0} />
+          <Trust trustScore={report?.trustScore} />
         </SectionWrapper>
       </ReportWrapper>
 

@@ -55,7 +55,7 @@ export const UserHomePage = () => {
       riskLevels: filters.riskLevel.includes('전체')
         ? undefined
         : (filters.riskLevel as RiskLevel[]),
-      isActive: false,
+      // isActive: false,
     };
   }, [mapCenter, filters, disasterTypes]);
 

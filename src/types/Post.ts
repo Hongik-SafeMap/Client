@@ -64,6 +64,10 @@ export interface ResourceRequest {
   fileUrls: string[];
 }
 
+export interface ResourceUpdateRequest extends ResourceRequest {
+  status: ResourceStatus;
+}
+
 export interface MissingRequest {
   category: string;
   title: string;
@@ -73,6 +77,10 @@ export interface MissingRequest {
   lastSeen: string;
   currentLocation: string;
   fileUrls: string[];
+}
+
+export interface MissingUpdateRequest extends MissingRequest {
+  status: MissingStatus;
 }
 
 export interface StatusRequest {

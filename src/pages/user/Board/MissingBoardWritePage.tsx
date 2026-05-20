@@ -1,7 +1,12 @@
 import styled from 'styled-components';
+import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Exit from '@/assets/icons/Exit.svg?react';
-import { useCreateMissingMutation } from '@/api/board';
+import {
+  useMissingPost,
+  useCreateMissingMutation,
+  useUpdateMissingMutation,
+} from '@/api/board';
 import { NavBar } from '@/components/common/NavBar';
 import { Dropdown } from '@/components/common/Dropdown';
 import { InputBox } from '@/components/common/InputBox';
@@ -14,10 +19,39 @@ import { useHandleNavigate } from '@/hooks/useHandleNavigate';
 import { useImgUpload } from '@/hooks/useImgUpload';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import type { MediaItem } from '@/types/common';
-import type { MissingRequest } from '@/types/Post';
+import type { MissingRequest, MissingUpdateRequest } from '@/types/Post';
 
 export const MissingBoardWritePage = () => {
   const { handleGoBack, handleNavigate } = useHandleNavigate();
+
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
+  const postId = Number(id);
+
+  const { data: post } = useMissingPost(postId);
+
+  useEffect(() => {
+    if (isEditMode && post) {
+      setCategory(post.category);
+      setTitle(post.title);
+      setDescription(post.description);
+      setAge(post.age || '');
+      setCharacteristic(post.characteristic);
+      setLastSeen(post.lastSeen);
+      setCurrentLocation(post.currentLocation);
+
+      if (post.fileUrls && post.fileUrls.length > 0) {
+        const existingImages = post.fileUrls.map((url: string) => ({
+          id: url,
+          previewUrl: url,
+          file: null,
+          type: 'image',
+        })) as unknown as MediaItem[];
+
+        setUploadedFiles(existingImages);
+      }
+    }
+  }, [isEditMode, post]);
 
   const categoryList = ['사람', '반려동물', '소지품'];
 
@@ -50,29 +84,60 @@ export const MissingBoardWritePage = () => {
   });
 
   const { mutate: postMissing } = useCreateMissingMutation();
+  const { mutate: updateMissing } = useUpdateMissingMutation(postId);
   const { uploadMultipleImages } = useImgUpload();
+
   const handleButtonClick = async () => {
-    const files = uploadedFiles.map((f) => f.file);
-    const fileUrls = await uploadMultipleImages(files);
+    const newFiles = uploadedFiles
+      .filter((f) => f.file !== null)
+      .map((f) => f.file as File);
+    const newFileUrls =
+      newFiles.length > 0 ? await uploadMultipleImages(newFiles) : [];
+    const keptFileUrls = uploadedFiles
+      .filter((f) => f.file === null)
+      .map((f) => f.previewUrl);
+    const finalFileUrls = [...keptFileUrls, ...newFileUrls];
 
-    const postRequest: MissingRequest = {
-      category: category,
-      title: title,
-      description: description,
-      age: age,
-      characteristic: characteristic,
-      lastSeen: lastSeen,
-      currentLocation: currentLocation,
-      fileUrls: fileUrls,
-    };
+    if (isEditMode) {
+      const updateRequest: MissingUpdateRequest = {
+        category: category,
+        title: title,
+        description: description,
+        age: age,
+        characteristic: characteristic,
+        lastSeen: lastSeen,
+        currentLocation: currentLocation,
+        fileUrls: finalFileUrls,
+        status: post?.status || '찾는 중',
+      };
 
-    postMissing(postRequest, {
-      onSuccess: () => {
-        showToast('제보가 완료되었습니다.');
-        handleNavigate('/user/missing');
-      },
-      onError: () => alert('제보를 등록하지 못했습니다.'),
-    });
+      updateMissing(updateRequest, {
+        onSuccess: () => {
+          showToast('게시물을 수정했습니다.');
+          handleNavigate('/user/missing');
+        },
+        onError: () => alert('게시물을 수정하지 못했습니다.'),
+      });
+    } else {
+      const postRequest: MissingRequest = {
+        category: category,
+        title: title,
+        description: description,
+        age: age,
+        characteristic: characteristic,
+        lastSeen: lastSeen,
+        currentLocation: currentLocation,
+        fileUrls: finalFileUrls,
+      };
+
+      postMissing(postRequest, {
+        onSuccess: () => {
+          showToast('게시물을 등록했습니다.');
+          handleNavigate('/user/missing');
+        },
+        onError: () => alert('게시물을 등록하지 못했습니다.'),
+      });
+    }
   };
 
   const isValid =
@@ -86,7 +151,9 @@ export const MissingBoardWritePage = () => {
   return (
     <Container>
       <NavBar
-        center={<NavCenter>실종/분실 신고 등록</NavCenter>}
+        center={
+          <NavCenter>실종/분실 신고 {isEditMode ? '수정' : '등록'}</NavCenter>
+        }
         right={<Exit onClick={handleGoBack} />}
       />
 
@@ -191,7 +258,7 @@ export const MissingBoardWritePage = () => {
           disabled={!isValid}
           onClick={handleButtonClick}
         >
-          신고 등록하기
+          신고 {isEditMode ? '수정' : '등록'}하기
         </Button>
       </Bottom>
 

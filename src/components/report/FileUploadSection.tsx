@@ -93,13 +93,15 @@ export const FileUploadSection = ({
               {uploadedFile.type === 'image' ? (
                 <img
                   src={uploadedFile.previewUrl}
-                  alt={uploadedFile.file.name}
+                  alt={uploadedFile.file?.name || uploadedFile.id}
                   onClick={() => handleImgClick(uploadedFile.previewUrl)}
                 />
               ) : uploadedFile.type === 'video' ? (
                 <video src={uploadedFile.previewUrl} controls />
               ) : (
-                <div> {uploadedFile.file.name} (미지원 형식)</div>
+                <div>
+                  {uploadedFile.file?.name || '첨부 파일'} (미지원 형식)
+                </div>
               )}
               <DeletePhoto onClick={() => handleRemoveFile(uploadedFile.id)} />
             </div>

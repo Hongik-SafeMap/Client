@@ -7,10 +7,12 @@ import type {
   MissingParams,
   MissingPost,
   MissingRequest,
+  MissingUpdateRequest,
   ResourceListResponse,
   ResourceParams,
   ResourcePost,
   ResourceRequest,
+  ResourceUpdateRequest,
   StatusRequest,
 } from '@/types/Post';
 
@@ -54,6 +56,24 @@ export const useCreateMissingMutation = () => {
   });
 };
 
+/* 실종 게시글 수정 */
+export const useUpdateMissingMutation = (id: number) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (request: MissingUpdateRequest) => {
+      const response = await axiosInstance.put<MissingPost>(
+        `/missing-board/${id}`,
+        request,
+      );
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['missing'] });
+    },
+  });
+};
+
 // ===================== 자원 게시판 =====================
 /* 자원 게시판 리스트 조회 */
 export const useResourceList = (params: ResourceParams) => {
@@ -86,6 +106,24 @@ export const useCreateResourceMutation = () => {
   return useMutation({
     mutationFn: async (request: ResourceRequest) => {
       const response = await axiosInstance.post('/resource-board', request);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['resource'] });
+    },
+  });
+};
+
+/* 자원 게시글 수정 */
+export const useUpdateResourceMutation = (id: number) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (request: ResourceUpdateRequest) => {
+      const response = await axiosInstance.put<ResourcePost>(
+        `/resource-board/${id}`,
+        request,
+      );
       return response.data;
     },
     onSuccess: () => {

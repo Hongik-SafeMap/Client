@@ -1,7 +1,12 @@
 import styled from 'styled-components';
+import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Exit from '@/assets/icons/Exit.svg?react';
-import { useCreateResourceMutation } from '@/api/board';
+import {
+  useCreateResourceMutation,
+  useResourcePost,
+  useUpdateResourceMutation,
+} from '@/api/board';
 import { NavBar } from '@/components/common/NavBar';
 import { Dropdown } from '@/components/common/Dropdown';
 import { InputBox } from '@/components/common/InputBox';
@@ -14,10 +19,37 @@ import { useHandleNavigate } from '@/hooks/useHandleNavigate';
 import { useImgUpload } from '@/hooks/useImgUpload';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import type { MediaItem } from '@/types/common';
-import type { ResourceRequest } from '@/types/Post';
+import type { ResourceRequest, ResourceUpdateRequest } from '@/types/Post';
 
 export const ResourceBoardWritePage = () => {
   const { handleGoBack, handleNavigate } = useHandleNavigate();
+
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
+  const postId = Number(id);
+
+  const { data: post } = useResourcePost(postId);
+
+  useEffect(() => {
+    if (isEditMode && post) {
+      setType(post.type);
+      setCategory(post.category);
+      setTitle(post.title);
+      setDescription(post.description);
+      setLocation(post.location);
+
+      if (post.fileUrls && post.fileUrls.length > 0) {
+        const existingImages = post.fileUrls.map((url: string) => ({
+          id: url,
+          previewUrl: url,
+          file: null,
+          type: 'image',
+        })) as unknown as MediaItem[];
+
+        setUploadedFiles(existingImages);
+      }
+    }
+  }, [isEditMode, post]);
 
   const typeList = ['요청', '공급'];
   const categoryList = ['식량', '식수', '의약품', '대피처', '의류', '도구'];
@@ -49,27 +81,56 @@ export const ResourceBoardWritePage = () => {
   });
 
   const { mutate: postResource } = useCreateResourceMutation();
+  const { mutate: updateResource } = useUpdateResourceMutation(postId);
   const { uploadMultipleImages } = useImgUpload();
+
   const handleButtonClick = async () => {
-    const files = uploadedFiles.map((f) => f.file);
-    const fileUrls = await uploadMultipleImages(files);
+    const newFiles = uploadedFiles
+      .filter((f) => f.file !== null)
+      .map((f) => f.file as File);
+    const newFileUrls =
+      newFiles.length > 0 ? await uploadMultipleImages(newFiles) : [];
+    const keptFileUrls = uploadedFiles
+      .filter((f) => f.file === null)
+      .map((f) => f.previewUrl);
+    const finalFileUrls = [...keptFileUrls, ...newFileUrls];
 
-    const postRequest: ResourceRequest = {
-      type: type,
-      category: category,
-      title: title,
-      description: description,
-      location: location,
-      fileUrls: fileUrls,
-    };
+    if (isEditMode) {
+      const postRequest: ResourceUpdateRequest = {
+        type: type,
+        category: category,
+        title: title,
+        description: description,
+        location: location,
+        fileUrls: finalFileUrls,
+        status: post?.status || '진행 중',
+      };
 
-    postResource(postRequest, {
-      onSuccess: () => {
-        showToast('게시물을 등록했습니다.');
-        handleNavigate('/user/resource');
-      },
-      onError: () => alert('게시물을 등록하지 못했습니다.'),
-    });
+      updateResource(postRequest, {
+        onSuccess: () => {
+          showToast('게시물을 수정했습니다.');
+          handleNavigate('/user/resource');
+        },
+        onError: () => alert('게시물을 수정하지 못했습니다.'),
+      });
+    } else {
+      const postRequest: ResourceRequest = {
+        type: type,
+        category: category,
+        title: title,
+        description: description,
+        location: location,
+        fileUrls: finalFileUrls,
+      };
+
+      postResource(postRequest, {
+        onSuccess: () => {
+          showToast('게시물을 등록했습니다.');
+          handleNavigate('/user/resource');
+        },
+        onError: () => alert('게시물을 등록하지 못했습니다.'),
+      });
+    }
   };
 
   const isValid =
@@ -82,7 +143,9 @@ export const ResourceBoardWritePage = () => {
   return (
     <Container>
       <NavBar
-        center={<NavCenter>자원 게시물 작성</NavCenter>}
+        center={
+          <NavCenter>자원 게시물 {isEditMode ? '수정' : '작성'}</NavCenter>
+        }
         right={<Exit onClick={handleGoBack} />}
       />
 
@@ -168,7 +231,7 @@ export const ResourceBoardWritePage = () => {
           disabled={!isValid}
           onClick={handleButtonClick}
         >
-          게시물 등록하기
+          게시물 {isEditMode ? '수정' : '등록'}하기
         </Button>
       </Bottom>
 

@@ -319,11 +319,8 @@ export const useUpdateDisasterTypeMutation = (disasterTypeId: number) => {
   return useMutation({
     mutationFn: async (request: DisasterTypeRequest) => {
       const response = await axiosInstance.put<DisasterType>(
-        '/admin/safety-tips/disaster-type',
+        `/admin/disaster-types/${disasterTypeId}`,
         request,
-        {
-          params: { disasterTypeId },
-        },
       );
       return response.data;
     },

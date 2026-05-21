@@ -23,7 +23,7 @@ export const AdminDashboardPage = () => {
         />
         <StatusCard
           title="검토 대기"
-          status="관리자가 검토하지 않은 제보"
+          status="검토되지 않은 제보"
           count={data?.falseReports ?? 0}
           icon={<Search />}
           variant={'gray'}

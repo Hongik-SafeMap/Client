@@ -52,7 +52,7 @@ export const UserHomePage = () => {
     return {
       latitude: mapCenter.lat,
       longitude: mapCenter.lng,
-      disasterTypesId: filters.disasterType.includes('전체')
+      disasterTypesIds: filters.disasterType.includes('전체')
         ? undefined
         : disasterTypes
             ?.filter((disaster) => filters.disasterType.includes(disaster.name))

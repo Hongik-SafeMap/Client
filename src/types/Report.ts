@@ -22,7 +22,7 @@ export interface DisasterGroupParams {
   longitude: number;
   radiusMeters?: number;
   isActive?: boolean;
-  disasterTypesId?: number[];
+  disasterTypesIds?: number[];
   riskLevels?: RiskLevel[];
 }
 

@@ -345,12 +345,12 @@ export const UserHomePage = () => {
       <BottomSheetFilter
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
-        height="450px"
+        height="440px"
         filter={filter}
         initialValue={filters}
         defaultTab={activeTab}
         onApply={handleApplyFilter}
-        buttonBottom="56px"
+        // buttonBottom="56px"
       />
 
       {groupDetail && (

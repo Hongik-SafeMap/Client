@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Reset from '@/assets/icons/ResetS.svg?react';
 import { Button } from '@/components/common/Button';
 import { CheckBox } from '@/components/common/CheckBox';
@@ -66,7 +67,7 @@ export const BottomSheetFilter = ({
     return selectedOption.length > 0 && !selectedOption.includes('전체');
   };
 
-  return (
+  return createPortal(
     <SheetBackground onClick={onClose}>
       <SheetContainer height={height} onClick={(e) => e.stopPropagation()}>
         <Tabs>
@@ -116,7 +117,8 @@ export const BottomSheetFilter = ({
           </Button>
         </Buttons>
       </SheetContainer>
-    </SheetBackground>
+    </SheetBackground>,
+    document.body,
   );
 };
 

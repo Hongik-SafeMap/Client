@@ -58,7 +58,7 @@ export const BottomSheetReport = ({
     },
     높음: {
       variant: 'red' as TagColor,
-      text: '긴급',
+      text: '높음',
     },
     보통: {
       variant: 'black' as TagColor,

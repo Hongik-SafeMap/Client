@@ -14,9 +14,9 @@ export const Description = ({ report }: DescriptionProps) => {
   const getTagVariant = (level?: RiskLevel) => {
     switch (level) {
       case '긴급':
-        return { variant: 'red' as TagColor, text: '매우 심각' };
+        return { variant: 'red' as TagColor, text: '긴급' };
       case '높음':
-        return { variant: 'red' as TagColor, text: '심각' };
+        return { variant: 'red' as TagColor, text: '높음' };
       case '보통':
         return { variant: 'white' as TagColor, text: '보통' };
       case '낮음':

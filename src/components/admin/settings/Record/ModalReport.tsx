@@ -31,22 +31,18 @@ export const ModalReport = ({
     긴급: {
       variant: 'red' as TagColor,
       text: '긴급',
-      level: '매우 심각',
     },
     높음: {
       variant: 'red' as TagColor,
       text: '높음',
-      level: '심각',
     },
     보통: {
       variant: 'black' as TagColor,
       text: '보통',
-      level: '보통',
     },
     낮음: {
       variant: 'white' as TagColor,
       text: '낮음',
-      level: '낮음',
     },
   };
   const riskTag = tag[group.latestRiskLevel];
@@ -179,7 +175,7 @@ export const ModalReport = ({
                   제보 위험도
                 </div>
                 <Tag variant={tag[report.riskLevel].variant}>
-                  {tag[report.riskLevel].level}
+                  {tag[report.riskLevel].text}
                 </Tag>
               </div>
             </InfoWrapper>

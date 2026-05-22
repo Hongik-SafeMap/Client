@@ -62,8 +62,8 @@ export const StatisticsSection = ({
     if (!statistics?.riskLevelDistribution) return [];
 
     const labelMap: Record<string, string> = {
-      긴급: '매우 심각',
-      높음: '심각',
+      긴급: '긴급',
+      높음: '높음',
       보통: '보통',
       낮음: '낮음',
     };

@@ -18,6 +18,8 @@ export const ProgressBar = ({ percent }: ProgressBarProps) => {
 const ProgressBarWrapper = styled.div`
   width: 100%;
   height: 10px;
+  flex-shrink: 0;
+  min-width: 100px;
   background: ${({ theme }) => theme.colors.gray300};
   border-radius: 12px !important;
   overflow: hidden !important;
